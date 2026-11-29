@@ -1,0 +1,9 @@
+{
+    "redirects": [
+        {
+            "source": "/{.*}",
+            "destination": "https://portfolio.abhiramsankar.workers.dev/$1",
+            "permanenant": true
+        }
+    ]
+}
