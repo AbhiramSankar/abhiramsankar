@@ -121,5 +121,39 @@
         }
       }
     }
+
+    .mapLegend {
+      position: absolute;
+      z-index: 1000;
+
+      left: 1rem;
+      bottom: 1rem;
+
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      padding: 0.75rem 1rem;
+
+      background: rgba(22, 26, 33, 0.9);
+      border-radius: 0.5em;
+
+      color: variables.$tertiary;
+      font-size: 1.25em;
+
+      pointer-events: none;
+      .legendItem {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        .legendArea {
+          height: 1em;
+          width: 1em;
+          border-radius: 0.25em;
+          background: variables.$primary_50;
+          border: 2px solid variables.$primary;
+        }
+      }
+    }
   }
 }

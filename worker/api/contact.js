@@ -4,7 +4,21 @@ const handleContact = (req, env) => {
   return req
     .json()
     .then((body) => {
-      const { name, email, phone, sub, msg } = body
+      const { name, email, phone, sub, msg, website } = body
+      // Honeypot
+      if (website) {
+        return Response.json(
+          {
+            success: true,
+            message:
+              'Message has been sent successfully. I’ll get back to you soon.',
+          },
+          {
+            status: 200,
+          }
+        )
+      }
+
       if (!name?.trim() || !email?.trim() || !sub?.trim() || !msg?.trim()) {
         return Response.json(
           {
@@ -86,7 +100,7 @@ const handleContact = (req, env) => {
       )
     })
     .catch((e) => {
-    //   console.error('Contact API error:', e.status)
+      //   console.error('Contact API error:', e.status)
       let errorMessage =
         'Something broke somewhere between here and the inbox. Please try again.'
       if (e.status === 400) {

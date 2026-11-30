@@ -2,14 +2,26 @@ import { useEffect, useState } from 'react'
 import AnimatedLetters from '../UI/AnimatedLetters'
 import './index.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBriefcase, faEnvelope, faLocationDot, faPaperPlane } from '@fortawesome/free-solid-svg-icons'
+import {
+  faBriefcase,
+  faEnvelope,
+  faFileLines,
+  faLocationDot,
+  faPaperPlane,
+} from '@fortawesome/free-solid-svg-icons'
 import { useUIStore } from '../../store/ui'
 import Map from '../UI/Map'
+import {
+  faGithub,
+  faGitlab,
+  faLinkedin,
+} from '@fortawesome/free-brands-svg-icons'
 
 const Contact = () => {
   const [letterClass, setLetterClass] = useState('textAnimate')
   const [formStatus, setFormStatus] = useState(null)
 
+  const resumeLink = useUIStore((state) => state.resumeLink)
   const setNotifyContent = useUIStore((state) => state.setNotifyContent)
 
   const contact1Array = 'Contact '.split('')
@@ -126,6 +138,17 @@ const Contact = () => {
               placeholder="Enter your message here"
               required
             />
+            <div className="honeypot" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+
+              <input
+                id="website"
+                type="text"
+                name="website"
+                tabIndex="-1"
+                autoComplete="off"
+              />
+            </div>
             <button
               type="submit"
               className={formStatus?.status == 'loading' ? 'loadBtn' : ''}
@@ -138,39 +161,78 @@ const Contact = () => {
           </form>
         </div>
       </div>
-      <div className="contactInfo">
-        <div className="contactContainer">
-          <h3 className="contactBoxTitle">Let's Connect</h3>
+      <div className="contactContainer">
+        <h3 className="contactBoxTitle">Let's Connect</h3>
 
-          <div className="contactDetail">
-            <FontAwesomeIcon icon={faLocationDot} />
+        <div className="contactDetail">
+          <FontAwesomeIcon icon={faLocationDot} />
 
-            <div>
-              <span>Based in</span>
-              <strong>Oshawa, Ontario, Canada</strong>
-            </div>
+          <div>
+            {' '}
+            Based in <span className="boldSpan">Oshawa, Ontario, Canada</span>
           </div>
-
-          <div className="contactDetail">
-            <FontAwesomeIcon icon={faBriefcase} />
-
-            <div>
-              <span>Currently open to</span>
-              <strong>Full-time, contract & freelance opportunities</strong>
-            </div>
-          </div>
-
-          <div className="contactDetail">
-            <FontAwesomeIcon icon={faEnvelope} />
-
-            <div>
-              <span>Email</span>
-              <a href="abhisan.work@gmail.com">abhisan.work@gmail.com</a>
-            </div>
-          </div>
-
-          <div className="workPreference">Remote • Hybrid • GTA / Ontario</div>
         </div>
+
+        <div className="contactDetail">
+          <FontAwesomeIcon icon={faBriefcase} />
+
+          <div>
+            Currently open to{' '}
+            <span className="boldSpan">
+              Full-time, contract & freelance opportunities
+            </span>
+          </div>
+        </div>
+
+        <div className="contactDetail">
+          <FontAwesomeIcon icon={faEnvelope} />
+
+          <div>
+            <a href="mailto:abhisan.work@gmail.com">abhisan.work@gmail.com</a>
+          </div>
+        </div>
+
+        <div className="workPreference">Remote • Hybrid • GTA / Ontario</div>
+        <div className="contactButtons">
+          <a
+            href={resumeLink}
+            className="button"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FontAwesomeIcon icon={faFileLines} />
+            <span className="buttonText">RESUME</span>
+          </a>
+          <a
+            href={'https://www.linkedin.com/in/abhiram-sankar/'}
+            className="button"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FontAwesomeIcon icon={faLinkedin} />
+            <span className="buttonText">LINKEDIN</span>
+          </a>
+          <a
+            href={'https://github.com/AbhiramSankar'}
+            className="button"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FontAwesomeIcon icon={faGithub} />
+            <span className="buttonText">GITHUB</span>
+          </a>
+          <a
+            href={'https://gitlab.com/AbhiramSankar'}
+            className="button"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FontAwesomeIcon icon={faGitlab} />
+            <span className="buttonText">GITLAB</span>
+          </a>
+        </div>
+      </div>
+      <div className="mapContainer">
         <div className="mapWrapper">
           <Map />
         </div>

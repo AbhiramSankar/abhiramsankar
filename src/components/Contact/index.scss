@@ -152,6 +152,15 @@
           resize: vertical;
           max-height: 20em;
         }
+        .honeypot {
+          position: absolute;
+          left: -9999px;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          opacity: 0;
+          pointer-events: none;
+        }
         button {
           display: flex;
           height: 4rem;
@@ -270,38 +279,106 @@
       }
     }
   }
-  .contactInfo {
-    width: 53%;
-    height: 100%;
-    position: relative;
-    .contactContainer {
-      position: absolute;
-      background: variables.$secondary;
-      z-index: 9999;
-      right: 2em;
-      top: 2em;
-      padding: 1em;
-      border-radius: 0.5em;
-      h3 {
-        color: variables.$primary;
-        margin: 0;
-        font-family: variables.$secondary_font;
-        font-weight: 400;
-        letter-spacing: 0.25rem;
-        position: relative;
-        margin-bottom: 1em;
-        font-size: 1.5em;
+  .contactContainer {
+    position: absolute;
+    background: variables.$secondary;
+    z-index: 9999;
+    right: 2em;
+    top: 2em;
+    padding: 1em;
+    border-radius: 0.5em;
+    h3 {
+      color: variables.$primary;
+      margin: 0;
+      font-family: variables.$secondary_font;
+      font-weight: 400;
+      letter-spacing: 0.25rem;
+      position: relative;
+      margin-bottom: 1em;
+      font-size: 1.5em;
+    }
+    .contactDetail {
+      display: flex;
+      font-family: variables.$tertiary_font;
+      gap: 1em;
+      color: variables.$tertiary;
+      margin-bottom: 5px;
+      .boldSpan {
+        font-weight: 700;
       }
-      .contactDetail {
-        display: flex;
-        gap: 1em;
+      a {
         color: variables.$tertiary;
-        a {
+        text-decoration: none;
+      }
+    }
+    .workPreference {
+      font-family: variables.$tertiary_font;
+      gap: 1em;
+      color: variables.$tertiary;
+      margin-bottom: 5px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .contactButtons {
+      display: flex;
+      gap: 1rem;
+      overflow: hidden;
+      gap: 1.5rem;
+      justify-content: center;
+      align-items: center;
+      .button {
+        display: flex;
+        height: 4rem;
+        width: 5rem;
+        border: 2px solid variables.$primary;
+        background-color: variables.$tertiary;
+        border-radius: 25px;
+        color: variables.$primary;
+        text-transform: uppercase;
+        text-decoration: none;
+        font-size: 1em;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.5s;
+        position: relative;
+        overflow: hidden;
+        svg {
+          font-size: 1.5rem;
+          transform: translateX(0);
+          transition: all 0.5s;
+        }
+        .buttonText {
+          display: inline-block;
+          position: absolute;
+          width: max-content;
+          transform: translateX(6rem);
+          opacity: 0;
+          transition: all 0.5s;
+          margin: 0;
+          padding: 0 5px;
+        }
+        &:hover {
+          width: 12rem;
+          background-color: variables.$primary;
           color: variables.$tertiary;
-          text-decoration: none;
+          svg {
+            transform: translateX(-3rem);
+          }
+          .buttonText {
+            // width: 15px;
+            opacity: 1;
+            transform: translateX(1.5rem);
+          }
         }
       }
     }
+  }
+  .mapContainer {
+    width: 53%;
+    height: 100%;
+    position: relative;
     .mapWrapper {
       flex: 1 1 50%;
       background: variables.$secondary_10;
@@ -309,6 +386,7 @@
       width: 100%;
       height: 100%;
       position: relative;
+      
     }
   }
 }

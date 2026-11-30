@@ -100,6 +100,12 @@ const Map = () => {
         <FontAwesomeIcon icon={faLocationCrosshairs} />
         <span className="buttonText">Tired of exploring? Back to Oshawa</span>
       </button>
+      <div className="mapLegend">
+        <div className="legendItem">
+          <span className="legendArea" />
+          <span>Approximate area of availability</span>
+        </div>
+      </div>
     </MapContainer>
   )
 }
