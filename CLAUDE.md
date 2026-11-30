@@ -5,7 +5,7 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
 ## Commands
 - **Yarn 4 only** (Corepack). Never npm; CI uses `yarn install --immutable`.
 - `yarn dev` (runs the Worker too; secrets come from `.dev.vars`), `yarn build` (outputs to `dist/`), `yarn preview`, `yarn lint`
-- No test suite yet.
+- Tests: `yarn test` (watch), `yarn test:run` (single run, CI). Vitest + React Testing Library + jsdom, configured in `vitest.config.js` (no Cloudflare plugin). Test files go next to the component as `index.test.jsx`. Global mocks (GSAP, react-leaflet, `matchMedia`) live in `src/test/setup.js`.
 - Deploy: `.github/workflows/deploy.yml` is manual only (`workflow_dispatch`). It runs build, then `wrangler deploy`.
 - Prettier: no semicolons, single quotes, 2-space indent, `trailingComma: es5`
 
