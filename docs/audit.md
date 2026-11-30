@@ -8,7 +8,7 @@
 
 | Priority | Count | Themes |
 |---|---|---|
-| 🔴 High | 5 | The contact form crashing on submit, dead buttons on 3 of 4 routes, a Contact page with no responsive styles, failing lint, no gate in deploy |
+| 🔴 High | 5 (1 fixed: H2) | ~~The contact form crashing on submit~~ (fixed), dead buttons on 3 of 4 routes, a Contact page with no responsive styles, failing lint, no gate in deploy |
 | 🟠 Medium | 27 | 7 unused deps, no breakpoint system, broken `clamp()` sizes, duplicated components and styles, Worker error-handling bugs, CI hardening |
 | 🟢 Low | 20 | Functions with no comment (29 of 29), stray assets (about 52 MB), invalid or dead CSS, typos |
 | 🎭 Intentional | 2 | A retired password in `.env`, kept as an easter egg (E1, formerly H1). Native scroll turned off on purpose for a planned slide system (E2, formerly H4). |
@@ -16,7 +16,7 @@
 IDs stay stable across edits, so H1 and H4 no longer exist. The High list starts at H2 and skips H4.
 
 **Suggested order of fixes:**
-1. H2, H3 and H6. These are small fixes to code.
+1. H3 and H6 (H2 is done). These are small fixes to code.
 2. Add breakpoint mixins (M8). Then fix H5 and M9 using those mixins, keeping in mind the E2 rule that every slide fits the screen.
 3. Refactor the duplicated code (M15–M21).
 4. Harden CI (H7, M25–M27 and the Low items).
@@ -69,8 +69,9 @@ IDs stay stable across edits, so H1 and H4 no longer exist. The High list starts
 
 ## 🔴 High
 
-### H2. The contact form calls a function it never imports `[bug]`
-- **Evidence:**
+### H2. The contact form calls a function it never imports `[bug]` ✅ Fixed
+- **Status:** fixed 2026-11-30 (testing session). Added the import below to `src/components/Contact/index.jsx`. `src/components/Contact/index.test.jsx` now covers the submit path: its 3 `/api/contact` tests fail with this `ReferenceError` if the import is removed.
+- **Evidence (before the fix):**
   - `src/components/Contact/index.jsx:89` calls `handleContact(data)`. It is never imported; lint reports `no-undef`.
   - Once validation passes, the form is set to `loading` and then throws a `ReferenceError`. The button stays on "SENDING..." for good.
   - This is hidden right now only because `contact: true` in `src/config/maintenance.jsx`.
@@ -109,7 +110,7 @@ IDs stay stable across edits, so H1 and H4 no longer exist. The High list starts
     - `Layout/index.jsx:14`: `isLoading` not used.
     - `Layout/index.jsx:64`: `react-hooks/set-state-in-effect`.
     - `UI/Logo/index.jsx:7`: `props` not used.
-    - `Contact/index.jsx:89`: `no-undef` (this is H2).
+    - ~~`Contact/index.jsx:89`: `no-undef` (this is H2).~~ Fixed with H2. Lint is now 34 problems (27 errors).
   - Warnings: `exhaustive-deps` at `ComingSoon:49`, `Contact:50`, `Layout:85`.
   - Some unused imports aren't flagged, because `varsIgnorePattern: '^[A-Z_]'` skips names that start with a capital: `Link` at `Home/index.jsx:4`, and `ComingSoon` at `About/index.jsx:2` and `Work/index.jsx:1`.
   - CLAUDE.md requires lint to pass after every change, which is impossible right now. This also blocks adding a lint step to CI (H7).

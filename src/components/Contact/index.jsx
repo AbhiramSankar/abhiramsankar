@@ -10,6 +10,7 @@ import {
   faPaperPlane,
 } from '@fortawesome/free-solid-svg-icons'
 import { useUIStore } from '../../store/ui'
+import { handleContact } from '../../services/apiStore'
 import Map from '../UI/Map'
 import {
   faGithub,
