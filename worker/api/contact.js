@@ -1,5 +1,46 @@
 const EMAILJS_URL = 'https://api.emailjs.com/api/v1.0/email/send'
 
+// Pulls the error text out of an EmailJS body, which may be JSON or plain text
+const readEmailError = (body) => {
+  try {
+    const parsed = JSON.parse(body)
+    if (typeof parsed === 'string') return parsed.trim()
+    return String(parsed?.message || parsed?.msg || '').trim()
+  } catch {
+    // Not JSON, so the body is the error text itself
+    return body.trim()
+  }
+}
+
+// Turns the EmailJS reply into a success response, or throws a status-tagged error
+const handleEmailResponse = (emailRes) => {
+  if (!emailRes.ok) {
+    return emailRes.text().then((body) => {
+      const detail = readEmailError(body)
+      console.error('EmailJS error:', emailRes.status, detail)
+      const error = new Error(detail)
+      error.status =
+        emailRes.status === 429 || emailRes.status === 400
+          ? emailRes.status
+          : 502
+      throw error
+    })
+  }
+
+  return Response.json(
+    {
+      success: true,
+      msg: 'Message has been sent successfully. I’ll get back to you soon.',
+    },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    }
+  )
+}
+
 const handleContact = (req, env) => {
   return req
     .json()
@@ -10,8 +51,7 @@ const handleContact = (req, env) => {
         return Response.json(
           {
             success: true,
-            message:
-              'Message has been sent successfully. I’ll get back to you soon.',
+            msg: 'Message has been sent successfully. I’ll get back to you soon.',
           },
           {
             status: 200,
@@ -71,45 +111,19 @@ const handleContact = (req, env) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(emailData),
-      })
-    })
-    .then((emailRes) => {
-      if (!emailRes.ok) {
-        return emailRes.json().then((res) => {
-          console.error('EmailJS error:', emailRes.status, res.msg)
-          const error = new Error(res.msg)
-          error.status =
-            emailRes.status === 429 || emailRes.status === 400
-              ? emailRes.status
-              : 502
-          throw error
-        })
-      }
-
-      return Response.json(
-        {
-          success: true,
-          msg: 'Message has been sent successfully. I’ll get back to you soon.',
-        },
-        {
-          status: 200,
-          headers: {
-            'Cache-Control': 'no-store',
-          },
-        }
-      )
+      }).then(handleEmailResponse)
     })
     .catch((e) => {
       //   console.error('Contact API error:', e.status)
       let errorMessage =
         'Something broke somewhere between here and the inbox. Please try again.'
       if (e.status === 400) {
-        errorMessage = e.msg
+        errorMessage = e.message || errorMessage
       } else if (e.status === 429) {
         errorMessage =
           'Too many requests too quickly. Even APIs need a coffee break — try again in a moment.'
       }
-      console.log(e.msg, e.status)
+      console.log(e.message, e.status)
       return Response.json(
         {
           success: false,

@@ -5,8 +5,25 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.js'],
-    include: ['src/**/*.test.{js,jsx}'],
+    projects: [
+      {
+        // React app: jsdom plus the global mocks in setup.js
+        extends: true,
+        test: {
+          name: 'ui',
+          environment: 'jsdom',
+          setupFiles: ['./src/test/setup.js'],
+          include: ['src/**/*.test.{js,jsx}'],
+        },
+      },
+      {
+        // Worker handlers: plain functions in Node, which has Request/Response
+        test: {
+          name: 'worker',
+          environment: 'node',
+          include: ['worker/**/*.test.js'],
+        },
+      },
+    ],
   },
 })

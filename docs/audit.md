@@ -9,7 +9,7 @@
 | Priority | Count | Themes |
 |---|---|---|
 | 🔴 High | 5 (1 fixed: H2) | ~~The contact form crashing on submit~~ (fixed), dead buttons on 3 of 4 routes, a Contact page with no responsive styles, failing lint, no gate in deploy |
-| 🟠 Medium | 27 | 7 unused deps, no breakpoint system, broken `clamp()` sizes, duplicated components and styles, Worker error-handling bugs, CI hardening |
+| 🟠 Medium | 27 (M22 mostly fixed) | 7 unused deps, no breakpoint system, broken `clamp()` sizes, duplicated components and styles, Worker error-handling bugs (contact fixed except bad-JSON → 500), CI hardening |
 | 🟢 Low | 20 | Functions with no comment (29 of 29), stray assets (about 52 MB), invalid or dead CSS, typos |
 | 🎭 Intentional | 2 | A retired password in `.env`, kept as an easter egg (E1, formerly H1). Native scroll turned off on purpose for a planned slide system (E2, formerly H4). |
 
@@ -230,11 +230,15 @@ Source: `yarn dlx depcheck --ignore-patterns=_old,dist,.wrangler,node_modules`. 
 
 ### Worker and API
 
-**M22.** `worker/api/contact.js` error handling:
-- The honeypot response uses the key `message`, not `msg` (line 13). That breaks the `{ success, msg }` contract.
-- The catch reads `e.msg` (line 107), but `Error` objects carry `.message`. So upstream 400 errors reach the user as `msg: undefined`.
-- `emailRes.json()` (line 78) probably throws, because EmailJS appears to return plain-text error bodies. If so, the 400 and 429 handling never runs, and the user always sees the generic 500.
-- A request body that isn't valid JSON also returns 500 instead of 400.
+**M22.** `worker/api/contact.js` error handling: mostly ✅ fixed 2026-12-03 (testing session). `worker/api/contact.test.js` covers each case below.
+- ~~The honeypot response uses the key `message`, not `msg`. That breaks the `{ success, msg }` contract.~~ ✅ Fixed: the key is now `msg`.
+- ~~The catch reads `e.msg`, but `Error` objects carry `.message`. So upstream 400 errors reach the user as `msg: undefined`.~~ ✅ Fixed: the catch reads `e.message` and falls back to the generic message when it's empty.
+- ~~`emailRes.json()` throws on EmailJS's plain-text error bodies, so the 400 and 429 handling never runs.~~ ✅ Fixed: EmailJS answers in JSON or text, so the new `readEmailError` reads the body as text and parses JSON only when it can.
+- ✅ Fixed, found while testing: the validation and honeypot responses fell through into the EmailJS `.then` as if they were EmailJS replies.
+  - Validation 400s took the error path and lost `msg`, so users saw `{ success: false }` with no message.
+  - The honeypot reply was swapped for the normal success response, which hid the `message` bug.
+  - EmailJS handling now chains only on `fetch`, in a separate `handleEmailResponse` function.
+- **Still open:** a request body that isn't valid JSON returns 500 instead of 400.
 
 **M23. Personal data in logs.**
 - `contact.js:47-49` logs the sender's name, email and subject.
