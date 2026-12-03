@@ -1,4 +1,25 @@
 const EMAILJS_URL = 'https://api.emailjs.com/api/v1.0/email/send'
+const REQUIRED_ENV = [
+  'EMAILJS_SERVICE_ID',
+  'EMAILJS_TEMPLATE_ID',
+  'EMAILJS_PUBLIC_KEY',
+]
+const GENERIC_ERROR =
+  'Something broke somewhere between here and the inbox. Please try again.'
+
+// Builds an uncached { success: false, msg } response with the given status
+const errorResponse = (msg, status) =>
+  Response.json(
+    { success: false, msg },
+    { status, headers: { 'Cache-Control': 'no-store' } }
+  )
+
+// Answers a body that is not a JSON object with a 400
+const badJsonResponse = () =>
+  errorResponse(
+    "That request didn't arrive in one piece. Mind refreshing and sending it again?",
+    400
+  )
 
 // Pulls the error text out of an EmailJS body, which may be JSON or plain text
 const readEmailError = (body) => {
@@ -41,10 +62,13 @@ const handleEmailResponse = (emailRes) => {
   )
 }
 
+// Validates the contact form and forwards it to EmailJS
 const handleContact = (req, env) => {
   return req
     .json()
     .then((body) => {
+      if (!body || typeof body !== 'object') return badJsonResponse()
+
       const { name, email, phone, sub, msg, website } = body
       // Honeypot
       if (website) {
@@ -84,6 +108,12 @@ const handleContact = (req, env) => {
         )
       }
 
+      const missingEnv = REQUIRED_ENV.filter((key) => !env[key])
+      if (missingEnv.length) {
+        console.error('Contact API missing env:', missingEnv.join(', '))
+        return errorResponse(GENERIC_ERROR, 500)
+      }
+
       console.log('Name:', name)
       console.log('Email:', email)
       console.log('Subject:', sub)
@@ -112,30 +142,15 @@ const handleContact = (req, env) => {
         },
         body: JSON.stringify(emailData),
       }).then(handleEmailResponse)
-    })
+    }, badJsonResponse)
     .catch((e) => {
-      //   console.error('Contact API error:', e.status)
-      let errorMessage =
-        'Something broke somewhere between here and the inbox. Please try again.'
-      if (e.status === 400) {
-        errorMessage = e.message || errorMessage
-      } else if (e.status === 429) {
-        errorMessage =
-          'Too many requests too quickly. Even APIs need a coffee break — try again in a moment.'
-      }
+      // EmailJS 400 details are logged in handleEmailResponse, never shown
+      const errorMessage =
+        e.status === 429
+          ? 'Too many requests too quickly. Even APIs need a coffee break — try again in a moment.'
+          : GENERIC_ERROR
       console.log(e.message, e.status)
-      return Response.json(
-        {
-          success: false,
-          msg: errorMessage,
-        },
-        {
-          status: e.status || 500,
-          headers: {
-            'Cache-Control': 'no-store',
-          },
-        }
-      )
+      return errorResponse(errorMessage, e.status || 500)
     })
 }
 
