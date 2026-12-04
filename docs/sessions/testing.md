@@ -1,64 +1,68 @@
 # Testing
 
-**Status:** in progress: 9 test files and 53 tests pass; the Worker API is covered, M22 is fixed, and session 5 is uncommitted
+**Status:** in progress. Vitest has 9 files and 53 tests passing. Playwright E2E has 43 passing and 5 skipped on purpose, plus 15 local screenshot baselines. Session 6 is uncommitted.
 **Last updated:** 2026-12-03
 
 ## Goal
-Vitest + React Testing Library + jsdom test suite with global mocks (GSAP, react-leaflet, `matchMedia`), covering the highest-value pieces from `docs/audit.md` first.
+Unit tests (Vitest, RTL, jsdom) for the highest-value pieces in `docs/audit.md`, plus Playwright E2E against the production build, with screenshot baselines for the responsive phase.
 
 ## Decisions made
-- **Config:** separate `vitest.config.js`, because the `cloudflare()` plugin would start the Worker runtime. Globals are off: import from `vitest`.
-- **Two projects:** `ui` (jsdom with `setup.js`) and `worker` (Node, no setup), because a per-file `@vitest-environment node` comment still runs `setup.js`, which crashes on `window`.
-- **No Workers pool:** `@cloudflare/vitest-pool-workers` needs `vitest ^4.1.0` (we're on 5.1.2). Handlers are plain functions tested with a stub `env` and `vi.stubGlobal('fetch')`.
-- **Deps:** `vitest`, `jsdom`, `@testing-library/{react,dom,jest-dom}`. There's no `user-event`, so tests use `fireEvent`, and `setup.js` mocks use `createElement`.
-- **Mocking:** only at the boundary under test. Each test resets the store and `sessionStorage`. Helpers live in `src/test/utils.jsx` and `worker/test/utils.js` because they're test-only.
-- **Timers:** fake timers only where timers matter (Layout's Loader, Home's letter swap). Contact uses real timers and `waitFor`.
-- **Coverage routes:** the theme and toast are tested through Layout. Home has no router, so its CTAs are checked by href, target and rel.
-- **`expectApiShape`** checks every Worker response for exactly `{ success, msg }` and a non-empty `msg`, so the client contract is enforced.
-- **Contact handler:**
-  - EmailJS bodies are read as text and parsed as JSON only when possible, because EmailJS answers in either.
-  - The EmailJS `.then` chains on `fetch` only, because validation and honeypot returns used to fall into it.
-  - Bad JSON or a non-object body → 400 (user). It gets its own `onRejected`, so other errors can't land there.
-  - EmailJS 400 detail is logged only, and users see the generic msg (user). The text isn't user-friendly, and it exposes configuration details.
-  - Missing `SERVICE_ID`, `TEMPLATE_ID` or `PUBLIC_KEY` → 500 with no `fetch` (user), so a misconfigured deploy fails fast. Only the names are logged. `PRIVATE_KEY` stays optional.
-  - `errorResponse` stays local to `contact.js`, keeping the change small. The older returns wait for audit M21's shared `respond.js`.
+- **Vitest (sessions 1–5):**
+  - Separate `vitest.config.js`, so `cloudflare()` doesn't start the Worker. Two projects, `ui` (jsdom + `setup.js`) and `worker` (Node), because `setup.js` crashes on `window` in Node.
+  - No Workers pool (it needs vitest ^4.1, and we're on 5.1). No `user-event`, so tests use `fireEvent`.
+  - Mocks only at the boundary under test. Fake timers only where timing matters. `expectApiShape` enforces exactly `{ success, msg }`.
+- **Contact handler (M22, done):** bad bodies → 400, a missing EmailJS env var → 500 with no fetch, and EmailJS detail is logged but never shown to users. `errorResponse` stays local until M21.
+- **Playwright (session 6):**
+  - `@playwright/test` (user request) on Chromium only. The `webServer` is `yarn build && yarn preview --port 4173 --strictPort`, so tests hit the production build.
+  - Projects `desktop` (1440×900), `mobile` (iPhone 13) and `tablet` (iPad Mini) run the functional specs. `screenshots` runs only `visual.spec.js` and sets its own viewports, so baselines aren't tripled.
+  - Tests follow the maintenance flags through `expectedSelector` (reading `src/config/maintenance.jsx`), so flipping a flag doesn't break them. Contact unlocks by seeding sessionStorage `portfolioMaintenece`, which skips the real password API.
+  - Map tiles are served as a blank PNG rather than aborted, because aborts log console errors. `/api/contact` is mocked per test with `page.route`.
+  - Screenshots use `page.clock` with a 15s settle, `animations: 'disabled'` and a masked map. 10s caught the GSAP logo mid-fade (it ends about 11s after load).
+  - Nav links are matched by `href`, because they're icon-only with no accessible name.
+  - Baselines are **gitignored** (user). They stay local, so a fresh clone runs `yarn test:e2e:update` first.
 
 ## Files touched
-- **Sessions 1–4** (`cdd7e82`, `cfbc615`, `9363241`, `55a7b3f`):
-  - the Vitest setup, mocks, helpers and the `ui`/`worker` split
-  - the H2 fix in `Contact/index.jsx`
-  - the first M22 fixes in `worker/api/contact.js`
-  - tests for Logo, MaintenanceGate, the store, Layout, Contact, App, Home, `maintenance.js` and `contact.js`
-- **Session 5** (uncommitted):
-  - `worker/api/contact.js`: `REQUIRED_ENV`, `GENERIC_ERROR`, `errorResponse` and `badJsonResponse`; the env guard; bad-body 400s; the catch no longer shows EmailJS 400 text
-  - `worker/api/contact.test.js`: 25 tests, up from 17
-    - bad, empty or `null` body → 400
-    - each missing env var → 500, with no `fetch`
-    - a missing private key omits `accessToken`
-    - the phone number is trimmed
-    - EmailJS 400s are logged and show the generic msg
-    - new `sentPayload` helper
-  - `docs/audit.md`: M22 marked fixed, summary row updated, M23 line numbers refreshed
-  - `docs/sessions/testing.md`: condensed and updated
+- **Sessions 1–5** (`cdd7e82` through `3f526b1`): the Vitest setup, mocks and helpers; the H2 fix in Contact; M22 in `worker/api/contact.js`; unit tests for Logo, MaintenanceGate, the store, Layout, Contact, App, Home and both Worker handlers.
+- **Session 6** (uncommitted):
+  - `package.json` and `yarn.lock`: the `@playwright/test` dependency, plus `test:e2e` and `test:e2e:update` scripts
+  - `playwright.config.js`: new. webServer, `baseURL`, 4 projects, snapshot path, CI retries and reporter.
+  - `e2e/utils.js`: `ROUTES`, `expectedSelector`, `unlockMaintenance`, `blockExternal`, `waitForPage`, `trackErrors`
+  - `e2e/routes.spec.js`: each route loads after the Loader, with no console errors
+  - `e2e/sidebar.spec.js`: desktop nav and logo; the mobile/tablet hamburger open, navigate and close
+  - `e2e/contact.spec.js`: success toast with body check and form reset; API error toast; validation with no request
+  - `e2e/visual.spec.js`: 5 pages × 375, 768 and 1440px
+  - `eslint.config.js`: Node and browser globals for `e2e/**` and the config; Playwright output folders ignored
+  - `.gitignore`: `test-results/`, `playwright-report/`, `blob-report/` and `e2e/__screenshots__/`
+  - `CLAUDE.md`: an E2E line under Commands
 
 ## Verified
-- `yarn test:run`: 9 files and 53 tests pass in about 3.6s. ESLint is clean on `worker/`. `yarn build` exits 0.
-- Mutation checks: the `55a7b3f` `contact.js` fails exactly the 8 behaviour-change tests. The pre-session-4 file failed 14.
+- `yarn test:e2e`: 43 passed and 5 skipped, on 3 runs in a row, in about 39s.
+- `yarn test:run`: 53/53. `yarn build` exits 0. ESLint is clean on the new files.
+- Full `yarn lint` is still at the same 34 older problems (H6).
 
 ## Open issues
-- **M23:** `contact.js:117-119` logs the sender's name, email and subject, and `wrangler.jsonc` samples logs at 1.
-- **Lint:** full `yarn lint` fails with about 34 problems in older files (H6), which blocks a CI lint gate. Prettier isn't installed.
-- **`Home/index.jsx`:** the 5100ms timer is never cleared, and there are unused imports (`Link`, `faEnvelope`, `faFile`, `faUser`).
-- **`.yarn/install-state.gz`** is tracked and changes on every install.
-- **`src/config/maintenance.jsx`** has unrelated uncommitted edits. Keep them out of testing commits.
+- **E2E cleanups** (found while walking through the code):
+  - The sidebar skips use `isMobile`, but the menu really depends on width. Switch to `({ viewport }) => viewport.width <= 800`.
+  - `NAV_ORDER[2]` is a magic index. Add a `routeByName()` helper to `e2e/utils.js`.
+  - `LOADER_MS` in `e2e/utils.js` is unused, and the `{ exact: false }` in `contact.spec.js` is redundant.
+- **App bugs E2E exposed (responsive phase):**
+  - `html`, `body` and `#root` are locked with `overflow: hidden`, so tall pages are clipped.
+  - Contact at 375px overlaps the form, and the heading is cut off.
+  - The mobile menu stays open after a link is tapped.
+  - The nav links need an `aria-label`.
+  - The Sidebar's `exact` and `activeclassname` props are React Router v5 leftovers that do nothing.
+- **CI:** neither suite runs in `deploy.yml` (H7). Linux CI would need its own E2E baselines.
+- **Carried over:**
+  - M23: `contact.js:117-119` logs personal details.
+  - H6: 34 lint problems in older files, and Prettier isn't installed.
+  - `Home/index.jsx`: an uncleared 5100ms timer and unused imports.
+  - `.yarn/install-state.gz` is tracked.
+  - `src/config/maintenance.jsx` has an unrelated uncommitted edit (contact `false`).
 
 ## Next steps
-1. Commit session 5. Stage only `worker/api/contact*.js` and `docs/`.
-2. Add `yarn test:run` to `.github/workflows/deploy.yml` before the Build step (H7). It's one file, and the tests run in about 4s.
-3. More coverage:
-   - `unlockMaintenance` in `src/store/ui.jsx` (mock `verifyMaintPwd`)
-   - ComingSoon login
-   - Sidebar
-   - Map (may need a `leaflet` mock)
-   - the `worker/index.js` router: the 404 shape, and that each route reaches its handler
-4. Separately, in its own session log: lint (H6) with the Home cleanup, and M23 log redaction.
+1. Commit session 6. Leave out `src/config/maintenance.jsx` and `.yarn/install-state.gz`.
+2. The user practises by writing a spec (the 404 "Back to Home" button returns to `/`), and Claude reviews it.
+3. Apply the E2E cleanups above. That's 2 files, so no plan is needed.
+4. Add `yarn test:run` to `deploy.yml` before Build (H7). E2E can follow later, with `playwright install --with-deps chromium` and Linux baselines.
+5. Responsive phase: first copy `e2e/__screenshots__/win32/` as the "before" set. Fix the bugs listed above, then accept the new baselines with `yarn test:e2e:update --project=screenshots`.
+6. Separate session logs for lint (H6) with the Home cleanup, and for M23.
