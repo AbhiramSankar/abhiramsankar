@@ -5,8 +5,10 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
 ## Commands
 - **Yarn 4 only** (Corepack). Never npm; CI uses `yarn install --immutable`.
 - `yarn dev` (runs the Worker too; secrets come from `.dev.vars`), `yarn build` (outputs to `dist/`), `yarn preview`, `yarn lint`
-- Tests: `yarn test` (watch), `yarn test:run` (single run, CI). Vitest + React Testing Library + jsdom, configured in `vitest.config.js` (no Cloudflare plugin). Test files go next to the component as `index.test.jsx`. Global mocks (GSAP, react-leaflet, `matchMedia`) live in `src/test/setup.js`.
-- E2E: `yarn test:e2e` (Playwright, Chromium; builds and serves `vite preview` on 4173). Specs and helpers are in `e2e/`. `yarn test:e2e:update` rewrites the screenshot baselines in `e2e/__screenshots__/<platform>/`, which are OS-specific.
+- Unit tests (watch): `yarn test`
+- Unit tests (single run, CI): `yarn test:run`
+- E2E: `yarn test:e2e` (Playwright on the production build, port 4173, everything). `yarn test:e2e:ci` skips `@wip`. `yarn test:e2e:update` rewrites the OS-specific screenshot baselines.
+- E2E tags follow `src/config/maintenance.jsx`: a flagged page gets a gate test, and its content tests are tagged `@wip` (via `wipTag`) and run unlocked through `e2e/fixtures.js`. Publishing a page needs no test edits.
 - Deploy: `.github/workflows/deploy.yml` is manual only (`workflow_dispatch`). It runs build, then `wrangler deploy`.
 - Prettier: no semicolons, single quotes, 2-space indent, `trailingComma: es5`
 
@@ -18,6 +20,7 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
 - **API calls:** always use `src/services/apiStore.jsx` (axios, `baseURL: '/api'`).
 - **Components:** `src/components/<Name>/index.jsx` plus `index.scss`. Shared UI goes in `src/components/UI/`. Every SCSS file starts with `@use '<relative>/variables'`.
 - **Page transitions:** Layout shows `Loader` for about 3s on each route change. Account for this in UI tests.
+- **Tests:** unit tests sit next to the component as `index.test.jsx` (Vitest + RTL + jsdom, `vitest.config.js`). `src/test/setup.js` globally `vi.mock`s `gsap` (no-op stubs), `react-leaflet` (plain divs) and `window.matchMedia`. E2E specs and helpers live in `e2e/`.
 
 ## Rules
 - **Never read or edit:** `_old/` (legacy CRA reference), `dist/`, `.wrangler/`, `node_modules/`, `yarn.lock`, `.dev.vars`
@@ -31,5 +34,5 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
   - Don't duplicate code; reuse what exists.
 - **No new dependencies** without asking. Prefer removing unused ones.
 - **SCSS:** mobile-first. Use shared breakpoint mixins and no hard-coded media query values. Use `rem` and `clamp()` rather than fixed `px` for sizing.
-- **After changes:** run `yarn lint` and `yarn build`, and fix any failures before reporting done.
+- **After changes:** run `yarn lint`, `yarn test:run` and `yarn build`, and fix failures before reporting done. Run `yarn test:e2e` after UI or routing changes (it's slower, so not every time).
 - Keep changes small and scoped to the task. Don't reformat unrelated files.

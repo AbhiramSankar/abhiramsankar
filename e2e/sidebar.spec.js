@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { ROUTES, blockExternal, expectedSelector, waitForPage } from './utils'
+import { blockExternal, expectedSelector, routeByName, waitForPage } from './utils'
 
 // Sidebar nav order, ending back on Home so every link is clicked from another page
-const NAV_ORDER = ['about', 'work', 'contact', 'home'].map((name) =>
-  ROUTES.find((route) => route.name === name)
-)
+const NAV_ORDER = ['about', 'work', 'contact', 'home'].map(routeByName)
 
 // The Sidebar's nav link for a route (icon-only, so matched by href)
 const navLink = (page, route) =>
@@ -40,7 +38,9 @@ test.describe('desktop sidebar', () => {
 
     await expect(page).toHaveURL('/')
     await waitForPage(page)
-    await expect(page.locator('.homePage')).toBeVisible()
+    await expect(
+      page.locator(expectedSelector(routeByName('home'))).first()
+    ).toBeVisible()
   })
 })
 

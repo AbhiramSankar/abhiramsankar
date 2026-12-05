@@ -19,18 +19,18 @@ export const ROUTES = [
   { name: 'not-found', path: '/no-such-page', gate: null, selector: '.notFound' },
 ]
 
+// True when src/config/maintenance.jsx flags the route's page as under construction
+export const isGated = (route) => !!(route.gate && maintenancePages[route.gate])
+
+// Tags a gated route's tests @wip, so test:e2e:ci skips them until the page is published
+export const wipTag = (route) => (isGated(route) ? { tag: '@wip' } : {})
+
 // Returns the selector a visitor should see on a route, honouring maintenance flags
 export const expectedSelector = (route) =>
-  route.gate && maintenancePages[route.gate] ? '.comingSoon' : route.selector
+  isGated(route) ? '.comingSoon' : route.selector
 
-// Marks maintenance as unlocked in sessionStorage before the app boots
-export const unlockMaintenance = (page) =>
-  page.addInitScript(() => {
-    sessionStorage.setItem(
-      'portfolioMaintenece',
-      JSON.stringify({ state: { isMaintenanceUnlocked: true }, version: 0 })
-    )
-  })
+// Looks up a route in ROUTES by its name
+export const routeByName = (name) => ROUTES.find((route) => route.name === name)
 
 // Serves blank map tiles so tests don't depend on OpenStreetMap
 export const blockExternal = (page) =>

@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { renderAt, resetUIStore, skipLoader } from './test/utils'
 
+// Explicit flags, so flipping src/config/maintenance.jsx never changes these tests
+vi.mock('./config/maintenance', () => ({
+  maintenancePages: { home: false, about: false, work: false, contact: false },
+}))
+
 describe('App routes', () => {
   beforeEach(() => {
     resetUIStore()
