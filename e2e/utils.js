@@ -4,6 +4,12 @@ import { maintenancePages } from '../src/config/maintenance.jsx'
 // Layout shows the Loader for 1500ms, then a 1500ms exit, before the page
 export const LOADER_MS = 3000
 
+// Widest viewport that shows the top bar and hamburger menu; anything wider shows the Sidebar
+export const MENU_BREAKPOINT = 800
+
+// True when a viewport is wide enough for the Sidebar instead of the mobile menu
+export const hasSidebar = (viewport) => viewport.width > MENU_BREAKPOINT
+
 // A 1×1 transparent PNG, served in place of map tiles
 const BLANK_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',

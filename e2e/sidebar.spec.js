@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { blockExternal, expectedSelector, routeByName, waitForPage } from './utils'
+import {
+  MENU_BREAKPOINT,
+  blockExternal,
+  expectedSelector,
+  hasSidebar,
+  routeByName,
+  waitForPage,
+} from './utils'
 
 // Sidebar nav order, ending back on Home so every link is clicked from another page
 const NAV_ORDER = ['about', 'work', 'contact', 'home'].map(routeByName)
@@ -15,7 +22,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('desktop sidebar', () => {
-  test.skip(({ isMobile }) => isMobile, 'the sidebar is always shown on desktop')
+  test.skip(
+    ({ viewport }) => !hasSidebar(viewport),
+    `the sidebar only shows above ${MENU_BREAKPOINT}px`
+  )
 
   // Each nav link routes to its page, through the Loader, and becomes active
   test('nav links route to each page', async ({ page }) => {
@@ -31,7 +41,7 @@ test.describe('desktop sidebar', () => {
 
   // The logo link returns to Home from another page
   test('logo links back to Home', async ({ page }) => {
-    await navLink(page, NAV_ORDER[2]).click()
+    await navLink(page, routeByName('contact')).click()
     await waitForPage(page)
 
     await page.locator('.navBar .logo').click()
@@ -45,12 +55,15 @@ test.describe('desktop sidebar', () => {
 })
 
 test.describe('mobile menu', () => {
-  test.skip(({ isMobile }) => !isMobile, 'the menu only exists below 800px')
+  test.skip(
+    ({ viewport }) => hasSidebar(viewport),
+    `the menu only shows at ${MENU_BREAKPOINT}px and below`
+  )
 
   // The hamburger opens the nav, a link routes, and the close icon hides it again
   test('opens, navigates and closes', async ({ page }) => {
     const nav = page.locator('.navBar nav')
-    const contact = NAV_ORDER[2]
+    const contact = routeByName('contact')
     await expect(nav).toBeHidden()
 
     await page.locator('.hamburgerIcon').click()

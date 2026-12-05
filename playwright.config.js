@@ -1,7 +1,19 @@
 import { defineConfig, devices } from '@playwright/test'
+import { viewportByName } from './e2e/viewports.js'
 
 const PORT = 4173
 const baseURL = `http://localhost:${PORT}`
+
+// A Chromium project for the functional specs at one target viewport
+const functional = (name, viewport, touch = false) => ({
+  name,
+  testIgnore: 'visual.spec.js',
+  use: {
+    ...devices['Desktop Chrome'],
+    viewport: viewportByName(viewport),
+    ...(touch && { isMobile: true, hasTouch: true }),
+  },
+})
 
 // E2E runs against the production build served by vite preview (with the Worker)
 export default defineConfig({
@@ -10,7 +22,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'html' : 'list',
-  // Readable baselines, e.g. e2e/__screenshots__/win32/home-375.png
+  // Readable baselines, e.g. e2e/__screenshots__/win32/home-mobile1-portrait.png
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{arg}{ext}',
   expect: { timeout: 10_000 },
   use: {
@@ -23,22 +35,14 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
+  // Functional specs run on 5 of the 15 targets, covering both layouts and the 800px edge;
+  // visual.spec.js screenshots all 15 (see e2e/viewports.js)
   projects: [
-    {
-      name: 'desktop',
-      testIgnore: 'visual.spec.js',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-    },
-    {
-      name: 'mobile',
-      testIgnore: 'visual.spec.js',
-      use: { ...devices['iPhone 13'], browserName: 'chromium' },
-    },
-    {
-      name: 'tablet',
-      testIgnore: 'visual.spec.js',
-      use: { ...devices['iPad Mini'], browserName: 'chromium' },
-    },
+    functional('desktop', 'desktop2'), // 1524x864, Sidebar
+    functional('mobile', 'mobile1-portrait', true), // 360x800, top bar
+    functional('mobile-landscape', 'mobile1-landscape', true), // 800x360, top bar, on the breakpoint
+    functional('tablet', 'tablet1-portrait', true), // 768x1024, top bar
+    functional('tablet-landscape', 'tablet1-landscape', true), // 1024x768, Sidebar on touch
     {
       // Sets its own viewport per test, so it runs once rather than per device
       name: 'screenshots',
