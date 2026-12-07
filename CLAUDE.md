@@ -36,3 +36,8 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
 - **SCSS:** mobile-first. Use shared breakpoint mixins and no hard-coded media query values. Use `rem` and `clamp()` rather than fixed `px` for sizing.
 - **After changes:** run `yarn lint`, `yarn test:run` and `yarn build`, and fix failures before reporting done. Run `yarn test:e2e` after UI or routing changes (it's slower, so not every time).
 - Keep changes small and scoped to the task. Don't reformat unrelated files.
+- **Refactors:** a refactor must not change behavior or appearance.
+  - Never edit tests to make them pass, except to update import paths. If a test fails, the refactor is wrong.
+  - Never run `--update-snapshots` / `test:e2e:update`. If a screenshot differs, stop and show me the diff image.
+  - Delete dead or invalid code; don't "fix" it. Fixing it changes behavior and belongs in its own commit.
+  - Until the remaining `Layout` lint error is fixed, `yarn lint` must report no new problems.
