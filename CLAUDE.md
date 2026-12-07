@@ -40,4 +40,4 @@ Portfolio SPA: React 19 + Vite, SCSS, GSAP, Zustand, react-router v7. Served by 
   - Never edit tests to make them pass, except to update import paths. If a test fails, the refactor is wrong.
   - Never run `--update-snapshots` / `test:e2e:update`. If a screenshot differs, stop and show me the diff image.
   - Delete dead or invalid code; don't "fix" it. Fixing it changes behavior and belongs in its own commit.
-  - Until the remaining `Layout` lint error is fixed, `yarn lint` must report no new problems.
+  - `yarn lint` must report no new problems compared to the baseline recorded in `docs/sessions/refactor.md`.

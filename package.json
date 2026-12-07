@@ -15,28 +15,20 @@
     "test:e2e:update": "playwright test --update-snapshots"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
-    "@fortawesome/fontawesome-free": "^7.2.0",
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
     "@fortawesome/free-brands-svg-icons": "^7.2.0",
-    "@fortawesome/free-regular-svg-icons": "^7.2.0",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@fortawesome/react-fontawesome": "^3.2.0",
     "@turf/turf": "^7.4.0",
     "animate.css": "^4.1.1",
     "axios": "^1.20.0",
-    "font-awesome": "^4.7.0",
     "gsap": "^3.14.2",
-    "jquery": "^4.0.0",
     "leaflet": "^1.9.4",
-    "loaders.css": "^0.1.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.13.0",
     "react-toastify": "^11.1.0",
-    "resend": "^6.29.0",
-    "sass": "^1.97.3",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
@@ -54,6 +46,7 @@
     "eslint-plugin-react-refresh": "^0.5.0",
     "globals": "^17.3.0",
     "jsdom": "^31.0.1",
+    "sass": "1.97.3",
     "vite": "^8.0.0-beta.13",
     "vitest": "^5.1.2",
     "wrangler": "^4.131.1"
