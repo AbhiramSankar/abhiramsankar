@@ -117,7 +117,7 @@ const ComingSoon = () => {
             <span className="buttonText">BACK TO HOME</span>
           </Link>
           <a
-            to={resumeLink}
+            href={resumeLink}
             className="button"
             target="_blank"
             rel="noopener noreferrer"
@@ -126,7 +126,7 @@ const ComingSoon = () => {
             <span className="buttonText">QUICK OVERVIEW</span>
           </a>
           <a
-            to={portfolioLink}
+            href={portfolioLink}
             className="button"
             target="_blank"
             rel="noopener noreferrer"
@@ -135,7 +135,7 @@ const ComingSoon = () => {
             <span className="buttonText">VIEW FULL CV</span>
           </a>
           {/* <a
-                    to="/contact-me"
+                    href="/contact-me"
                     className="button"
                     target="_blank"
                     rel="noopener noreferrer"
