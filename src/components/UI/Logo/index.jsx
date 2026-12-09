@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import DrawSVGPlugin from 'gsap/DrawSVGPlugin'
 
-const Logo = (props) => {
+const Logo = () => {
   const bgRef = useRef()
   const solidLogoRef = useRef()
   const outlineLogoARef = useRef()

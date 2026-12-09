@@ -114,10 +114,6 @@ const handleContact = (req, env) => {
         return errorResponse(GENERIC_ERROR, 500)
       }
 
-      console.log('Name:', name)
-      console.log('Email:', email)
-      console.log('Subject:', sub)
-
       const emailData = {
         service_id: env.EMAILJS_SERVICE_ID,
         template_id: env.EMAILJS_TEMPLATE_ID,

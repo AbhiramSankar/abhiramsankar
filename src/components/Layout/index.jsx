@@ -11,7 +11,6 @@ const EXIT_MS = 1500
 const Layout = () => {
   let location = useLocation()
 
-  const isLoading = useUIStore((state) => state.isLoading)
   const setLoading = useUIStore((state) => state.setLoading)
   const notifyContent = useUIStore((state) => state.notifyContent)
   const setNotifyContent = useUIStore((state) => state.setNotifyContent)

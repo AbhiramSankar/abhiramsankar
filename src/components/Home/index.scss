@@ -131,7 +131,6 @@
     }
     .homeButtons {
       display: flex;
-      gap: 1rem;
       overflow: hidden;
       margin-top: 5rem;
       gap: 2.5rem;
@@ -182,53 +181,6 @@
           }
         }
       }
-
-      // .contactButton {
-      //   display: inline-flex;
-      //   height: 4rem;
-      //   width: 10rem;
-      //   border: 2px solid variables.$primary;
-      //   border-radius: 25px;
-      //   color: variables.$primary;
-      //   text-transform: uppercase;
-      //   text-decoration: none;
-      //   font-size: 1em;
-      //   font-weight: 700;
-      //   letter-spacing: 1.5px;
-      //   align-items: center;
-      //   justify-content: center;
-      //   transition: all 0.5s;
-      //   position: relative;
-      //   overflow: hidden;
-      //   svg {
-      //     font-size: 1.5rem;
-      //     transform: translateX(0);
-      //     transition: all 0.5s;
-      //   }
-      //   .contactButtonText {
-      //     display: inline-block;
-      //     position: absolute;
-      //     width: max-content;
-      //     transform: translateX(6rem);
-      //     opacity: 0;
-      //     transition: all 0.5s;
-      //     margin: 0;
-      //     padding: 0 5px;
-      //   }
-      //   &:hover {
-      //     width: 17rem;
-      //     background-color: variables.$primary;
-      //     color: variables.$tertiary;
-      //     svg {
-      //       transform: translateX(-6rem);
-      //     }
-      //     .contactButtonText {
-      //       // width: 15px;
-      //       opacity: 1;
-      //       transform: translateX(1.5rem);
-      //     }
-      //   }
-      // }
     }
   }
 }
@@ -273,11 +225,6 @@
               transform: translateX(0);
             }
           }
-        }
-        .button:nth-child(3) {
-          flex-basis: calc(50% - 2.5rem);
-          margin-left: auto;
-          margin-right: auto;
         }
       }
     }
@@ -381,58 +328,3 @@
     }
   }
 }
-//MobileScreens
-// @media screen and (max-width: 800px) {
-//   .homePage {
-//     position: initial;
-//     .textZone {
-//       position: absolute;
-//       width: 100%;
-//       transform: none;
-//       padding: 10px;
-//       box-sizing: border-box;
-//       opacity: 1;
-//       left: 35px;
-//       top: 17vh;
-//       z-index: 1;
-//       h1 {
-//         font-size: clamp(2rem, 10vw - 1.5rem, 7.5rem);
-//         letter-spacing: 2.25px;
-//         img {
-//           width: clamp(1.2rem, 6vw - 1rem, 3.5rem);
-//         }
-//         &::before {
-//           margin: auto;
-//           top: -15px;
-//         }
-//         &::after {
-//           margin: auto;
-//           left: -15px;
-//         }
-//       }
-//       h2 {
-//         position: relative;
-//         &::before {
-//           margin: auto;
-//           top: -20px;
-//         }
-//         &::after {
-//           // margin: auto;
-//           left: 1rem;
-//           // top: 1rem;
-//         }
-//       }
-//     }
-//     .contactFlatButton,
-//     .cvFlatButton {
-//       // float: none;
-//       // display: flex;
-//       left: 12.5%;
-//       margin: 25px 25px 0 auto;
-//       // width: 100px;
-//       // svg{
-//       //   left: 42.5%;
-//       // }
-//     }
-//   }
-// }

@@ -1,19 +1,12 @@
 import './index.scss'
 import LogoA from '../../assets/img/LogoA.png'
 import LogoS from '../../assets/img/LogoS.png'
-import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import AnimatedLetters from '../UI/AnimatedLetters'
 import Logo from '../UI/Logo'
 import { useUIStore } from '../../store/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faEnvelope,
-  faFile,
-  faFileLines,
-  faFilePdf,
-  faUser,
-} from '@fortawesome/free-solid-svg-icons'
+import { faFileLines, faFilePdf } from '@fortawesome/free-solid-svg-icons'
 
 const Home = () => {
   const [letterClass, setLetterClass] = useState('textAnimate')

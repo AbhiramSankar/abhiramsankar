@@ -5,7 +5,6 @@ import {
   faFileLines,
   faFilePdf,
   faHome,
-  faLaptopCode,
 } from '@fortawesome/free-solid-svg-icons'
 import AnimatedLetters from '../UI/AnimatedLetters'
 import { useEffect, useState } from 'react'

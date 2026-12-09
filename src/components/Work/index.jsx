@@ -1,4 +1,3 @@
-import ComingSoon from '../ComingSoon';
 import './index.scss'
 
 const Work = () => {
